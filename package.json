@@ -1,0 +1,6 @@
+{
+  "name": "igry-na-dr",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

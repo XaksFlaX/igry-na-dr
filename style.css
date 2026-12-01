@@ -1,0 +1,73 @@
+/* Цвета и шрифт — меняются здесь. */
+:root {
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --accent: #ffd54f;
+  --panel: rgba(14, 11, 28, 0.84);
+  --panel-border: rgba(255, 255, 255, 0.12);
+  --text: #ffffff;
+  --muted: #b9b4c8;
+  --tag-coop: #4fc3f7;   --tag-coop-text: #062433;
+  --tag-single: #b39ddb; --tag-single-text: #1d1236;
+  --tag-other: #cfd0d6;  --tag-other-text: #22232a;
+  --grid-bg: radial-gradient(circle at 20% 0%, #3a2a6b 0%, #14102a 55%, #0b0918 100%);
+  --grid-card: rgba(255, 255, 255, 0.06);
+}
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: var(--font); color: var(--text); }
+body.mode-grid { background: #0b0918; }
+
+/* Холст 1920×1080, масштабируется в app.js под размер окна/источника OBS. */
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+[hidden] { display: none !important; }
+
+.tag { display: inline-block; padding: 2px 14px; border-radius: 999px; font-weight: 700; font-size: 0.8em; line-height: 1.5; vertical-align: 0.1em; }
+.tag-coop { background: var(--tag-coop); color: var(--tag-coop-text); }
+.tag-single { background: var(--tag-single); color: var(--tag-single-text); }
+.tag-other { background: var(--tag-other); color: var(--tag-other-text); }
+
+/* ---------- card ---------- */
+/* Карточка занимает весь холст; размер холста (CARD_W × CARD_H) задаёт app.js — он же размер источника в OBS. */
+#card {
+  position: absolute; inset: 0; box-sizing: border-box;
+  padding: 24px 32px 24px; border-radius: 22px; background: var(--panel);
+  border: 1px solid var(--panel-border); border-left: 8px solid var(--accent);
+  backdrop-filter: blur(6px); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+#card[hidden] { display: none !important; }
+.card-top { display: flex; justify-content: space-between; font-size: 22px; font-weight: 800; letter-spacing: 0.1em; color: var(--accent); }
+.card-top span:last-child { color: var(--muted); letter-spacing: 0.04em; }
+#card-body { flex: 1; min-height: 0; overflow: hidden; transition: opacity 400ms ease; display: flex; flex-direction: column; }
+#card-body.fading { opacity: 0; }
+#card-title {
+  flex: none; font-size: 52px; font-weight: 800; line-height: 1.12; margin: 8px 0 10px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+/* Метка, ник и рейтинг — всегда одной строкой: длинное сжимается и обрезается многоточием, высота не меняется. */
+#card-meta { font-size: 26px; color: var(--muted); display: flex; flex-wrap: nowrap; gap: 16px; align-items: center; overflow: hidden; flex: none; margin-top: auto; padding-top: 12px; } /* прижата к низу карточки */
+#card-meta > * { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#card-meta > .tag { flex: 0 1 auto; max-width: 40%; }
+#card-meta b { color: var(--text); }
+#card-desc {
+  flex: none; font-size: 26px; font-style: italic; margin-top: 0; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+#card-desc:empty { display: none; }
+
+/* ---------- grid ---------- */
+#grid { position: absolute; inset: 0; background: var(--grid-bg); padding: 48px 64px; box-sizing: border-box; }
+#grid h1 { margin: 0; text-align: center; font-size: 72px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+#grid-sub { text-align: center; font-size: 30px; color: var(--muted); margin: 8px 0 32px; }
+#grid-list { transition: opacity 400ms ease; display: grid; gap: 14px; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-auto-rows: var(--rowh, 110px); }
+.gc {
+  background: var(--grid-card); border: 1px solid var(--panel-border); border-radius: 14px;
+  padding: 0 22px; display: flex; flex-direction: column; justify-content: center; min-width: 0;
+}
+.gc b {
+  font-size: calc(var(--rowh, 110px) * 0.26); line-height: 1.15; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.gc span { font-size: calc(var(--rowh, 110px) * 0.22); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+#grid-empty { text-align: center; font-size: 40px; color: var(--muted); margin-top: 160px; }
+#grid-list.fading { opacity: 0; }

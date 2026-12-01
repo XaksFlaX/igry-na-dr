@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Игры на ДР</title>
+  <link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+  <div id="stage">
+    <!-- Режим card: одна карточка поверх игры, по очереди -->
+    <section id="card" hidden>
+      <div class="card-top"><span>ПРЕДЛОЖКА НА ДР</span><span id="card-count"></span></div>
+      <div id="card-body">
+        <div id="card-title"></div>
+        <div id="card-desc"></div>
+        <div id="card-meta"></div>
+      </div>
+    </section>
+
+    <!-- Режим grid: отдельная сцена со всей сеткой -->
+    <section id="grid" hidden>
+      <h1>🎂 Игры на ДР · 27 декабря</h1>
+      <div id="grid-sub"></div>
+      <div id="grid-list"></div>
+      <div id="grid-empty" hidden>Пока ничего не предложили</div>
+    </section>
+  </div>
+  <script type="module" src="js/app.js?v=5"></script>
+</body>
+</html>
