@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseCsv, findHeaderRow, parseGames, typeTag, nextIndex, gridColumns, csvUrl, pluralGames, readCache, writeCache, gridPages } from '../js/data.js';
+import { parseCsv, findHeaderRow, parseGames, typeTag, nextIndex, gridColumns, csvUrl, pluralGames, readCache, writeCache, gridPages, timeoutSignal } from '../js/data.js';
 
 const fx = readFileSync(new URL('./fixtures/original-2026-12-01.csv', import.meta.url), 'utf8');
 
@@ -144,4 +144,22 @@ test('parseGames: формат зеркала — заголовки в 1-й с�
   for (let i = 0; i < 295; i++) lines.push(pad([]));
   const g = parseGames(lines.join('\r\n'));
   assert.deepEqual(g.map(x => [x.num, x.title, x.rating, x.by]), [['1', 'GFL2 Exilium', '10 из 10', 'ник1'], ['3', 'portal 2', '98%', 'ник2']]);
+});
+
+test('timeoutSignal: есть AbortSignal.timeout — используется он', () => {
+  const sig = { tag: 'native' };
+  const env = { AbortSignal: { timeout: ms => (ms === 500 ? sig : null) } };
+  assert.equal(timeoutSignal(500, env), sig);
+});
+
+test('timeoutSignal: старый браузер (Chromium < 103, OBS 27) — AbortController + таймер, сигнал срабатывает', async () => {
+  const env = { AbortController, setTimeout };
+  const sig = timeoutSignal(10, env);
+  assert.equal(sig.aborted, false);
+  await new Promise(r => setTimeout(r, 40));
+  assert.equal(sig.aborted, true);
+});
+
+test('timeoutSignal: нет ни того, ни другого — undefined (fetch без таймаута, но работает)', () => {
+  assert.equal(timeoutSignal(10, {}), undefined);
 });

@@ -1,5 +1,5 @@
 // Экран «Игры на ДР» для OBS. Параметры: ?mode=card|grid&sheet=<ID таблицы или полная ссылка на CSV> (по умолчанию — зеркало).
-import { parseGames, typeTag, nextIndex, gridColumns, csvUrl, pluralGames, readCache, writeCache, gridPages } from './data.js?v=5'; // ?v= — версия против кэша браузера/OBS, менять вместе с index.html
+import { parseGames, typeTag, nextIndex, gridColumns, csvUrl, pluralGames, readCache, writeCache, gridPages, timeoutSignal } from './data.js?v=6'; // ?v= — версия против кэша браузера/OBS, менять вместе с index.html
 
 // Опубликованный CSV закрытого зеркала (каскад): только значения, без доступа к исходной таблице.
 const DEFAULT_SHEET = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQFuLjKaq0yUnmuqTtlb0lDvAkrxTdpiXCX9Cqlov_d5mbmSR46XxZmYIbwGrazIgIeVLJzCtSysMYx/pub?gid=0&single=true&output=csv';
@@ -132,7 +132,7 @@ function show(list) {
 
 async function load() {
   try {
-    const r = await fetch(csvUrl(sheet, Date.now()), { cache: 'no-store', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    const r = await fetch(csvUrl(sheet, Date.now()), { cache: 'no-store', signal: timeoutSignal(FETCH_TIMEOUT_MS) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const list = parseGames(await r.text());
     loadedFromNetwork = true;

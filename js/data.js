@@ -137,3 +137,17 @@ export function gridPages(n, max = 32) {
   }
   return out;
 }
+
+/**
+ * Сигнал таймаута для fetch. AbortSignal.timeout есть с Chromium 103 (OBS 28+); в OBS 27 (Chromium 95) его нет —
+ * тогда AbortController + таймер. Нет и его — undefined: запрос без таймаута, но страница работает.
+ */
+export function timeoutSignal(ms, env = globalThis) {
+  if (env.AbortSignal && typeof env.AbortSignal.timeout === 'function') return env.AbortSignal.timeout(ms);
+  if (typeof env.AbortController === 'function' && typeof env.setTimeout === 'function') {
+    const c = new env.AbortController();
+    env.setTimeout(() => c.abort(), ms);
+    return c.signal;
+  }
+  return undefined;
+}
